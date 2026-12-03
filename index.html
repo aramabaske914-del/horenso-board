@@ -106,7 +106,7 @@ main{margin-left:224px;padding:30px 36px 80px;max-width:1000px}
 </form><p class="lab" id="findN" style="margin-bottom:8px"></p><div class="list" id="findL"></div><div class="row"><button class="b grow" id="more" hidden>もっと見る</button></div></section>
 <section id="v-mine" hidden><div class="head"><h1>自分の投稿</h1><p>まだ確認していない人がいる投稿が上に並びます。新しい100件まで。それより前は「一覧・検索」から探せます。</p></div><div class="list" id="mineL"></div></section>
 <section id="v-admin" hidden><div class="head"><h1>メンバー</h1><p>専用URLを本人にだけ送ってください。URLを開いた人が、その名前で投稿・確認できます。</p></div>
-<form class="card" id="addF"><label>名前を追加<input class="in" id="addN" maxlength="30" required></label><div class="row"><button class="b pri grow">メンバーを追加</button></div></form><div class="list" id="adminL" style="margin-top:12px"></div></section>
+<form class="card" id="addF"><label>名前を追加<input class="in" id="addN" maxlength="30" required></label><label class="chk"><input id="addT" type="checkbox">お試し用にする（管理者とだけやり取りでき、ほかの投稿は見られない）</label><div class="row"><button class="b pri grow">メンバーを追加</button></div></form><div class="list" id="adminL" style="margin-top:12px"></div></section>
 </main>
 <dialog id="dlg"></dialog>
 <div id="toast" popover="manual" role="status"><span></span><button hidden></button></div>
@@ -178,8 +178,8 @@ function render() {
   $('#nTodo').hidden = !todo.length; $('#nTodo').textContent = todo.length; $('#nMine').hidden = !nm; $('#nMine').textContent = nm;
   $('#who').textContent = D.me.name + ' さん'; $('#navAdmin').hidden = !D.me.admin;
   opts('#fproduct', D.products.map(x => [x, x])); opts('#fauthor', D.members.map(x => [x.id, x.name]));
-  if (D.admin) $('#adminL').innerHTML = D.admin.map(m => `<article class="card" data-m="${esc(m.id)}"><b>${esc(m.name)}</b> ${m.admin ? '<span class="tag">管理者</span>' : ''} ${m.to ? '' : '<span class="tag">宛先に入れない</span>'} ${m.active ? `<span class="n ${m.left ? 'ng' : 'ok'}">未確認 ${m.left}件</span>` : '<span class="tag imp">停止中</span>'}
-  <div class="row">${m.active ? '<button class="b pri" data-a="url">専用URLをコピー</button><button class="b" data-a="m-token">URLを再発行</button>' : ''}<button class="b" data-a="m-to">${m.to ? '宛先から外す' : '宛先に入れる'}</button><button class="b" data-a="m-admin">${m.admin ? '管理者から外す' : '管理者にする'}</button><button class="b ${m.active ? 'del' : ''}" data-a="m-active">${m.active ? '利用を停止' : '利用を再開'}</button></div></article>`).join('');
+  if (D.admin) $('#adminL').innerHTML = D.admin.map(m => `<article class="card" data-m="${esc(m.id)}"><b>${esc(m.name)}</b> ${m.admin ? '<span class="tag">管理者</span>' : ''} ${m.to ? '' : '<span class="tag">宛先に入れない</span>'} ${m.trial ? '<span class="tag t相談">お試し用</span>' : ''} ${m.active ? `<span class="n ${m.left ? 'ng' : 'ok'}">未確認 ${m.left}件</span>` : '<span class="tag imp">停止中</span>'}
+  <div class="row">${m.active ? '<button class="b pri" data-a="url">専用URLをコピー</button><button class="b" data-a="m-token">URLを再発行</button>' : ''}${m.trial ? '' : `<button class="b" data-a="m-to">${m.to ? '宛先から外す' : '宛先に入れる'}</button><button class="b" data-a="m-admin">${m.admin ? '管理者から外す' : '管理者にする'}</button>`}<button class="b ${m.active ? 'del' : ''}" data-a="m-active">${m.active ? '利用を停止' : '利用を再開'}</button></div></article>`).join('');
 }
 function opts(sel, list) { const e = $(sel), v = e.value; e.innerHTML = '<option value="">すべて</option>' + list.map(([a, b]) => `<option value="${esc(a)}">${esc(b)}</option>`).join(''); e.value = v; if (e.selectedIndex < 0) e.value = ''; }
 
@@ -235,19 +235,20 @@ async function openPost(id) {
 function form(p) {
   if (!D) return;
   const dr = p ? null : ls.get('draft'), v = p || dr || { type: '報告', to: null }, others = D.members.filter(m => m.to && m.id !== D.me.id), req = rid();
-  const sel = m => !v.to || v.to.includes(m.id);
+  const sel = m => v.to ? v.to.includes(m.id) : !m.trial;
   open_(p ? '投稿を編集' : '投稿する', `<form id="pf" style="display:grid;gap:14px">
   <div><span class="lab">種類</span><div class="seg">${[['報告', '結果・経過'], ['連絡', '共有したい事'], ['相談', '意見がほしい']].map(([t, s]) => `<label><input type="radio" name="type" value="${t}" ${v.type === t ? 'checked' : ''}><span>${t}<small>${s}</small></span></label>`).join('')}</div></div>
   <label>商材名（必須）<input class="in" id="pProduct" list="pl" maxlength="60" autocomplete="off" required placeholder="選ぶか、新しく入力" value="${esc(v.product)}"><datalist id="pl">${D.products.map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>
   <label>件名（必須）<input class="in" id="pTitle" maxlength="100" required value="${esc(v.title)}"></label>
   <label>内容<textarea class="in" id="pBody" maxlength="5000">${esc(v.body)}</textarea></label>
-  <div><span class="lab">確認してほしい人（投稿の内容は部署の全員が検索で見られます）</span><div class="row" style="margin:4px 0 8px"><button type="button" class="b" data-a="all">全員</button><button type="button" class="b" data-a="none">選択を外す</button></div>
-  <div class="to">${others.map(m => `<label><input type="checkbox" name="to" value="${esc(m.id)}" ${sel(m) ? 'checked' : ''}><span>${esc(m.name)}</span></label>`).join('') || 'ほかのメンバーがまだいません。先に管理者がメンバーを追加してください。'}</div></div>
+  <div><span class="lab">確認してほしい人${D.me.trial ? '（この投稿は自分と管理者だけが見られます）' : D.me.admin ? '（投稿は部署の全員が検索で見られます。お試し用宛ては管理者と本人だけ）' : '（投稿の内容は部署の全員が検索で見られます）'}</span><div class="row" style="margin:4px 0 8px"><button type="button" class="b" data-a="all">全員</button><button type="button" class="b" data-a="none">選択を外す</button></div>
+  <div class="to">${others.map(m => `<label><input type="checkbox" name="to" value="${esc(m.id)}" ${m.trial ? 'data-trial' : ''} ${sel(m) ? 'checked' : ''}><span>${esc(m.name)}</span></label>`).join('') || 'ほかのメンバーがまだいません。先に管理者がメンバーを追加してください。'}</div></div>
   <div class="two"><label>確認期限（任意）<input class="in" id="pDue" type="date" value="${esc(v.due)}"></label><label class="chk"><input id="pImp" type="checkbox" ${v.important ? 'checked' : ''}>重要（上に表示）</label></div>
   ${p ? '<label class="chk"><input id="pRe" type="checkbox">全員にもう一度確認してもらう</label>' : ''}
   <p class="err" id="pErr" role="alert"></p><button class="b pri grow">${p ? '保存する' : '投稿する'}</button></form>`);
   const f = $('#pf'), val = () => ({ type: f.type.value, product: $('#pProduct').value, title: $('#pTitle').value, body: $('#pBody').value, due: $('#pDue').value, important: $('#pImp').checked, to: $$('[name=to]:checked', f).map(x => x.value) });
-  if (!p) f.addEventListener('input', () => ls.set('draft', { ...val(), to: $$('[name=to]:not(:checked)', f).length ? val().to : null }));
+  f.addEventListener('change', e => { const t = e.target; if (t.name === 'to' && t.checked) $$('[name=to]', f).forEach(x => { if (('trial' in x.dataset) !== ('trial' in t.dataset)) x.checked = false; }); });   // お試し用とほかの人は一緒に選べない
+  if (!p) ['input', 'change'].forEach(ev => f.addEventListener(ev, () => ls.set('draft', { ...val(), to: $$('[name=to]', f).every(x => x.checked !== ('trial' in x.dataset)) ? null : val().to })));
   f.onsubmit = async e => { e.preventDefault(); const b = $('button.pri', f), x = val(); b.disabled = true; $('#pErr').textContent = '';
     if (p) x.to = x.to.concat((p.to || []).filter(id => !others.some(m => m.id === id)));
     try { await call(p ? 'edit' : 'post', { ...x, req, id: p && p.id, recheck: p && $('#pRe').checked }); if (!p) ls.set('draft', null); dlg.close(); toast(p ? '保存しました' : '投稿しました'); after(); if (!p) show('mine'); }
@@ -262,7 +263,7 @@ document.addEventListener('click', async e => {
   if (a === 'reload') { b.disabled = true; await load(); b.disabled = false; }
   if (a === 'close') dlg.close();
   if (a === 'clear') { $('#filt').reset(); find(); }
-  if (a === 'all' || a === 'none') { $$('#pf [name=to]').forEach(x => x.checked = a === 'all'); $('#pf').dispatchEvent(new Event('input')); }
+  if (a === 'all' || a === 'none') { $$('#pf [name=to]').forEach(x => x.checked = a === 'all' && !('trial' in x.dataset)); $('#pf').dispatchEvent(new Event('input')); }
   if (a === 'open') openPost(id);
   if (a === 'check') { b.disabled = true; const inD = dlg.contains(b); if (inD) dlg.close(); check(id, inD || tab !== 'todo' ? null : host); }
   if (a === 'uncheck') { b.disabled = true; try { await call('uncheck', { id }); dlg.close(); toast('未確認に戻しました'); after(); } catch (x) { b.disabled = false; toast(x.message); } }
@@ -281,7 +282,7 @@ $('#newBtn').onclick = () => form();
 $('#more').onclick = () => find(true);
 let fT = 0; $('#filt').oninput = () => { clearTimeout(fT); fT = setTimeout(find, 450); };
 $('#filt').onsubmit = e => { e.preventDefault(); clearTimeout(fT); find(); };
-$('#addF').onsubmit = async e => { e.preventDefault(); const b = $('button', e.target); b.disabled = true; try { await call('member', { op: 'add', name: $('#addN').value }); $('#addN').value = ''; toast('追加しました。専用URLを本人に送ってください'); after(); } catch (x) { toast(x.message); } b.disabled = false; };
+$('#addF').onsubmit = async e => { e.preventDefault(); const b = $('button', e.target); b.disabled = true; try { await call('member', { op: 'add', name: $('#addN').value, trial: $('#addT').checked }); $('#addN').value = ''; $('#addT').checked = false; toast('追加しました。専用URLを本人に送ってください'); after(); } catch (x) { toast(x.message); } b.disabled = false; };
 dlg.addEventListener('close', () => { cur = null; dlg.innerHTML = ''; render(); });
 setInterval(() => { if (!document.hidden && !dlg.open && D) load(true); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !dlg.open && D) load(true); });
