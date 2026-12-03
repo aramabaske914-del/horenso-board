@@ -238,7 +238,7 @@ function form(p) {
   const sel = m => !v.to || v.to.includes(m.id);
   open_(p ? '投稿を編集' : '投稿する', `<form id="pf" style="display:grid;gap:14px">
   <div><span class="lab">種類</span><div class="seg">${[['報告', '結果・経過'], ['連絡', '共有したい事'], ['相談', '意見がほしい']].map(([t, s]) => `<label><input type="radio" name="type" value="${t}" ${v.type === t ? 'checked' : ''}><span>${t}<small>${s}</small></span></label>`).join('')}</div></div>
-  <label>商材名<input class="in" id="pProduct" list="pl" maxlength="60" autocomplete="off" placeholder="選ぶか、新しく入力（任意）" value="${esc(v.product)}"><datalist id="pl">${D.products.map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>
+  <label>商材名（必須）<input class="in" id="pProduct" list="pl" maxlength="60" autocomplete="off" required placeholder="選ぶか、新しく入力" value="${esc(v.product)}"><datalist id="pl">${D.products.map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>
   <label>件名（必須）<input class="in" id="pTitle" maxlength="100" required value="${esc(v.title)}"></label>
   <label>内容<textarea class="in" id="pBody" maxlength="5000">${esc(v.body)}</textarea></label>
   <div><span class="lab">確認してほしい人（投稿の内容は部署の全員が検索で見られます）</span><div class="row" style="margin:4px 0 8px"><button type="button" class="b" data-a="all">全員</button><button type="button" class="b" data-a="none">選択を外す</button></div>
