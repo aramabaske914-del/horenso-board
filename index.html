@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>報連相ボード</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--bg:#eef2f8;--card:#fff;--ink:#101a38;--sub:#56627f;--line:#d9e1ee;--soft:#f4f7fc;--navy:#031147;--yellow:#fdc805;--sky:#1f6fbd;--ok:#22703d;--oks:#e0f2e5;--ng:#b23a22;--ngs:#fbe6e0;--btn:#031147;--btni:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0a1022;--card:#121a31;--ink:#e8edf8;--sub:#9fadca;--line:#2a3755;--soft:#1a243f;--sky:#7ab8f5;--ok:#8fd19e;--oks:#173123;--ng:#f5a48f;--ngs:#3a1d17;--btn:#fdc805;--btni:#031147}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",Meiryo,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1{font-size:24px;font-weight:900;line-height:1.3}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.side{position:fixed;z-index:20;left:0;right:0;bottom:0;background:var(--navy);display:flex;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+.brand,.who{display:none}
+.nav{flex:1;display:grid;justify-items:center;gap:1px;border:0;background:none;color:#c3cfee;font-size:12px;font-weight:700;padding:7px 0;border-radius:12px;position:relative}
+.nav[aria-current=page]{background:rgba(255,255,255,.15);color:#fff}
+.nav i{font-style:normal;position:absolute;top:2px;left:calc(50% + 7px);background:var(--yellow);color:#031147;border-radius:9px;min-width:19px;padding:0 5px;line-height:19px;text-align:center}
+.nav.new{color:#031147;background:var(--yellow)}
+main{padding:18px 16px 110px;max-width:900px;margin:auto}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.head p{color:var(--sub);font-size:14px;width:100%}
+.head .b{margin-left:auto}
+.list{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;transition:opacity .2s,transform .2s}
+.card.gone{opacity:0;transform:translateX(40px)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px;color:var(--sub)}
+.tag{border-radius:7px;padding:1px 9px;font-weight:700;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.t報告{background:#dcebfb;color:#0d4a86;border-color:#dcebfb}.t連絡{background:#e3f2e6;color:#1d6136;border-color:#e3f2e6}.t相談{background:#fff0bd;color:#664a00;border-color:#fff0bd}
+.imp{background:var(--ngs);color:var(--ng);border-color:var(--ngs)}
+.ttl{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 0 2px;font-size:18px;font-weight:900;line-height:1.4;overflow-wrap:anywhere}
+.body{white-space:pre-wrap;overflow-wrap:anywhere}
+.body a{color:var(--sky)}
+.clip{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.by{font-size:14px;margin-top:8px;color:var(--sub)}.by b{color:var(--ink)}
+.prog{margin-top:12px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
+.bar{height:7px;border-radius:4px;background:var(--line);overflow:hidden;margin:5px 0 8px}.bar i{display:block;height:100%;background:var(--ok)}
+.names{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.names+.names{margin-top:6px}
+.n{border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700}.n.ok{background:var(--oks);color:var(--ok)}.n.ng{background:var(--ngs);color:var(--ng)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.b{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 15px;font-weight:700;min-height:44px;font-size:15px;display:inline-flex;gap:7px;align-items:center;justify-content:center}
+.b.pri{background:var(--btn);color:var(--btni);border-color:var(--btn)}.b.grow{flex:1 1 170px;font-size:17px}.b.del{color:var(--ng)}
+.empty{text-align:center;padding:56px 16px;background:var(--card);border:1px dashed var(--line);border-radius:16px}.empty b{font-size:19px;display:block}
+.filt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.filt .full{grid-column:1/-1}
+label,.lab{font-size:13px;font-weight:700;color:var(--sub);display:block}
+.in{width:100%;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:9px 11px;min-height:46px;color:var(--ink);font-weight:500;font-size:16px;margin-top:2px}
+textarea.in{min-height:140px;resize:vertical}
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(680px,100%);max-width:100%;border-radius:20px;max-height:92dvh}
+dialog::backdrop{background:rgba(3,10,35,.55)}
+.dh{position:sticky;top:0;z-index:2;background:var(--card);display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)}.dh h2{font-size:18px;flex:1}
+.db{padding:16px 18px 24px;display:grid;gap:14px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.seg label,.to label{cursor:pointer}
+.seg input,.to input{position:absolute;opacity:0}
+.seg span{display:block;text-align:center;border:2px solid var(--line);border-radius:12px;padding:9px;font-size:16px;color:var(--ink)}
+.seg small{display:block;font-size:13px;color:var(--sub);font-weight:500;line-height:1.3}
+.seg input:checked+span{border-color:var(--sky);background:var(--soft)}
+.seg input:focus-visible+span,.to input:focus-visible+span{outline:3px solid var(--sky)}
+.to{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.to span{display:block;border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:14px;color:var(--sub)}
+.to input:checked+span{background:var(--btn);border-color:var(--btn);color:var(--btni)}
+.chk{display:flex;align-items:center;gap:9px;font-size:15px;color:var(--ink);min-height:44px}.chk input{width:22px;height:22px;flex:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cm{border-top:1px solid var(--line);padding-top:10px}.cm small{color:var(--sub);font-size:13px}
+.err{color:var(--ng);font-weight:700;font-size:14px}
+#toast{position:fixed;z-index:50;left:50%;translate:-50% 0;bottom:calc(84px + env(safe-area-inset-bottom));background:#101a38;color:#fff;border:1px solid #3a4870;border-radius:14px;padding:10px 16px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100% - 32px);margin:0;inset-inline-end:auto;top:auto}
+#toast:not(:popover-open){display:none}
+#toast button{border:0;background:none;color:var(--yellow);font-weight:900;min-height:36px;white-space:nowrap}
+@media(min-width:860px){
+.side{right:auto;top:0;width:224px;flex-direction:column;gap:6px;padding:24px 14px}
+.brand{display:block;color:#fff;font-weight:900;font-size:21px;margin:0 10px 18px}.brand b{color:var(--yellow)}
+.nav{flex:none;display:flex;font-size:15px;gap:12px;padding:12px 14px}.nav i{position:static;margin-left:auto}
+.nav.new{order:-1;margin-bottom:10px;justify-content:center}.brand{order:-2}
+.who{display:block;margin-top:auto;padding:0 12px;color:#c3cfee;font-size:14px}
+main{margin-left:224px;padding:30px 36px 80px;max-width:1000px}
+.filt{grid-template-columns:repeat(3,minmax(0,1fr))}
+#toast{bottom:28px}
+}
+@media(max-width:600px){dialog{margin:auto 0 0;border-radius:20px 20px 0 0;max-height:94dvh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<nav class="side" aria-label="メニュー">
+<div class="brand">報連相<b>ボード</b></div>
+<button class="nav" data-tab="todo"><svg viewBox="0 0 24 24"><path d="M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z"/></svg>未確認<i id="nTodo" hidden></i></button>
+<button class="nav" data-tab="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.5-4.5"/></svg>一覧・検索</button>
+<button class="nav new" id="newBtn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>投稿する</button>
+<button class="nav" data-tab="mine"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>自分の投稿<i id="nMine" hidden></i></button>
+<button class="nav" data-tab="admin" id="navAdmin" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M18 15c3 .5 4 3 4 6"/></svg>メンバー</button>
+<div class="who" id="who"></div>
+</nav>
+<main>
+<section id="v-todo"><div class="head"><h1 id="todoH">読み込み中…</h1><button class="b" data-a="reload">最新にする</button><p>読んだら「確認済み」を押すと、この画面から消えます。あとから「一覧・検索」で見返せます。</p></div><div class="list" id="todoL"></div></section>
+<section id="v-find" hidden><div class="head"><h1>一覧・検索</h1><button class="b" data-a="clear">条件をクリア</button></div>
+<form class="filt" id="filt">
+<label class="full">キーワード<input class="in" id="fq" type="search" placeholder="件名・本文・商材・名前・コメント"></label>
+<label>種類<select class="in" id="ftype"><option value="">すべて</option><option>報告</option><option>連絡</option><option>相談</option></select></label>
+<label>商材名<select class="in" id="fproduct"></select></label>
+<label>投稿者<select class="in" id="fauthor"></select></label>
+<label>確認状況<select class="in" id="fstate"><option value="">すべて</option><option value="done">自分が確認済み</option><option value="todo">自分が未確認</option><option value="open">未確認の人がいる</option><option value="closed">全員確認済み</option></select></label>
+<label>投稿日 から<input class="in" id="ffrom" type="date"></label>
+<label>投稿日 まで<input class="in" id="fto" type="date"></label>
+</form><p class="lab" id="findN" style="margin-bottom:8px"></p><div class="list" id="findL"></div><div class="row"><button class="b grow" id="more" hidden>もっと見る</button></div></section>
+<section id="v-mine" hidden><div class="head"><h1>自分の投稿</h1><p>まだ確認していない人がいる投稿が上に並びます。新しい100件まで。それより前は「一覧・検索」から探せます。</p></div><div class="list" id="mineL"></div></section>
+<section id="v-admin" hidden><div class="head"><h1>メンバー</h1><p>専用URLを本人にだけ送ってください。URLを開いた人が、その名前で投稿・確認できます。</p></div>
+<form class="card" id="addF"><label>名前を追加<input class="in" id="addN" maxlength="30" required></label><div class="row"><button class="b pri grow">メンバーを追加</button></div></form><div class="list" id="adminL" style="margin-top:12px"></div></section>
+</main>
+<dialog id="dlg"></dialog>
+<div id="toast" popover="manual" role="status"><span></span><button hidden></button></div>
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbz8Rgsaqb-b352rBJ9dD5G_7iCWBOHTIZNhrpHsPEGqNDytKKSJZnS4Fi3OUnzvkP6nrw/exec';
+const TOKEN = '' || (location.hash.match(/^#u=([a-f0-9]{32})$/) || [])[1] || '';
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ls = { get(k) { try { return JSON.parse(localStorage.getItem('hrs_' + k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('hrs_' + k, JSON.stringify(v)); } catch (e) {} } };
+const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, '0')).join('');
+const dlg = $('#dlg');
+let D = null, tab = 'todo', found = [], total = 0, cur = null, findSeq = 0, loadSeq = 0, dirty = 0, toastT = 0, confirmT = null;
+
+const NET = '通信できませんでした。電波のよいところでもう一度';
+async function post(action, body, tries) {
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 60000);
+  let r;
+  try { r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ token: TOKEN, action, body: body || {} }), credentials: 'omit', signal: ac.signal })).json(); }
+  catch (e) { if (tries > 0) return post(action, body, tries - 1); throw new Error(NET); }
+  finally { clearTimeout(to); }
+  if (!r.ok) throw new Error(r.error);
+  return r.data;
+}
+// Googleの中で開いたときは google.script.run、GitHub Pages では fetch（読み込みだけ1回やり直す）
+const call = (action, body) => typeof google === 'undefined' ? post(action, body, /^(load|search|get)$/.test(action) ? 1 : 0) : new Promise((res, rej) => google.script.run
+  .withSuccessHandler(r => r && r.ok ? res(r.data) : rej(new Error(r ? r.error : 'うまく処理できませんでした')))
+  .withFailureHandler(() => rej(new Error(NET))).api(TOKEN, action, body || {}));
+
+function toast(msg, btn, fn) {
+  const t = $('#toast'), b = $('button', t);
+  clearTimeout(toastT); $('span', t).textContent = msg; b.hidden = !btn; b.textContent = btn || '';
+  b.onclick = () => { t.hidePopover(); fn(); };
+  if (t.matches(':popover-open')) t.hidePopover();
+  t.showPopover(); toastT = setTimeout(() => t.matches(':popover-open') && t.hidePopover(), btn ? 7000 : 4000);
+}
+const when = s => { const [d, t] = s.split(' '), [y, m, n] = d.split('-').map(Number); return (y === new Date().getFullYear() ? '' : y + '/') + m + '/' + n + ' ' + t.slice(0, 5); };
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const link = s => esc(s).replace(/https?:[/][/][\w!?:@%#~+=,./;$()*-]+(?:&amp;[\w!?:@%#~+=,./;$()*-]+)*/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+const newC = p => Math.max(0, p.comments.length - ((ls.get('seen') || {})[p.id] || 0));
+const seeC = p => { const o = ls.get('seen') || {}; o[p.id] = p.comments.length; ls.set('seen', o); };
+
+function progress(p, names) {
+  const n = p.done.length + p.left.length;
+  return `<div class="prog"><b>${p.left.length ? `確認 ${p.done.length} / ${n}人` : '全員確認済み（' + n + '人）'}</b><div class="bar"><i style="width:${n ? p.done.length / n * 100 : 100}%"></i></div>
+  ${p.left.length ? `<div class="names"><span>まだ</span>${p.left.map(x => `<span class="n ng">${esc(x)}</span>`).join('')}</div>` : ''}
+  ${p.done.length ? `<div class="names"><span>済み</span>${p.done.map(x => `<span class="n ok">${esc(x.name)}${names ? ' ' + when(x.at) : ''}</span>`).join('')}</div>` : ''}</div>`;
+}
+const meta = p => { const late = p.due && p.left.length && p.due < today();
+  return `<div class="meta"><span class="tag t${p.type}">${p.type}</span>${p.important ? '<span class="tag imp">重要</span>' : ''}${p.product ? `<span class="tag">${esc(p.product)}</span>` : ''}${p.due ? `<span class="tag ${late ? 'imp' : ''}">期限 ${esc(p.due.slice(5).replace('-', '/'))}${late ? ' 超過' : ''}</span>` : ''}</div>`; };
+const by = p => `<p class="by"><b>${esc(p.author)}</b> が ${when(p.at)} に投稿${p.updated ? `（${when(p.updated)} 編集）` : ''}</p>`;
+function card(p) {
+  return `<article class="card" data-id="${esc(p.id)}">${meta(p)}<button class="ttl" data-a="open">${esc(p.title)}</button><div class="body clip">${link(p.body)}</div>${by(p)}${progress(p)}
+  <div class="row">${p.need ? '<button class="b pri grow" data-a="check">確認済みにする</button>' : ''}<button class="b" data-a="open">詳細・コメント${p.comments.length ? ' ' + p.comments.length : ''}${p.mine && newC(p) ? '（新着' + newC(p) + '）' : ''}</button>${p.mine && p.left.length ? '<button class="b" data-a="nudge">未確認の人への連絡文をコピー</button>' : ''}</div></article>`;
+}
+const empty = (a, b) => `<div class="empty"><b>${a}</b>${b}</div>`;
+
+function render() {
+  if (!D) return;
+  const rank = p => (p.important ? 0 : 2) + (p.due && p.due <= today() ? 0 : 1);
+  const todo = [...D.todo].sort((a, b) => rank(a) - rank(b));
+  const mine = [...D.mine].sort((a, b) => !!b.left.length - !!a.left.length);
+  $('#todoH').textContent = todo.length ? `未確認 ${todo.length}件` : '未確認はありません';
+  $('#todoL').innerHTML = todo.map(card).join('') || empty('すべて確認済みです', '新しい投稿があるとここに表示されます。');
+  $('#mineL').innerHTML = mine.map(card).join('') || empty('まだ投稿がありません', '「投稿する」から報告・連絡・相談を送れます。');
+  $('#findL').innerHTML = found.map(card).join('') || empty('見つかりませんでした', '条件を減らして試してください。');
+  $('#findN').textContent = total + '件'; $('#more').hidden = found.length >= total;
+  const nm = D.mine.filter(newC).length;
+  $('#nTodo').hidden = !todo.length; $('#nTodo').textContent = todo.length; $('#nMine').hidden = !nm; $('#nMine').textContent = nm;
+  $('#who').textContent = D.me.name + ' さん'; $('#navAdmin').hidden = !D.me.admin;
+  opts('#fproduct', D.products.map(x => [x, x])); opts('#fauthor', D.members.map(x => [x.id, x.name]));
+  if (D.admin) $('#adminL').innerHTML = D.admin.map(m => `<article class="card" data-m="${esc(m.id)}"><b>${esc(m.name)}</b> ${m.admin ? '<span class="tag">管理者</span>' : ''} ${m.to ? '' : '<span class="tag">宛先に入れない</span>'} ${m.active ? `<span class="n ${m.left ? 'ng' : 'ok'}">未確認 ${m.left}件</span>` : '<span class="tag imp">停止中</span>'}
+  <div class="row">${m.active ? '<button class="b pri" data-a="url">専用URLをコピー</button><button class="b" data-a="m-token">URLを再発行</button>' : ''}<button class="b" data-a="m-to">${m.to ? '宛先から外す' : '宛先に入れる'}</button><button class="b" data-a="m-admin">${m.admin ? '管理者から外す' : '管理者にする'}</button><button class="b ${m.active ? 'del' : ''}" data-a="m-active">${m.active ? '利用を停止' : '利用を再開'}</button></div></article>`).join('');
+}
+function opts(sel, list) { const e = $(sel), v = e.value; e.innerHTML = '<option value="">すべて</option>' + list.map(([a, b]) => `<option value="${esc(a)}">${esc(b)}</option>`).join(''); e.value = v; if (e.selectedIndex < 0) e.value = ''; }
+
+async function load(quiet) {
+  const seq = ++loadSeq, d0 = dirty;
+  try { const d = await call('load'); if (seq !== loadSeq || d0 !== dirty) return; D = d; render(); }
+  catch (e) {
+    if (e.message === 'auth') { D = null; $('main').innerHTML = empty('このURLでは開けません', '管理者からもらった自分専用のURLで開き直してください。'); $('.side').hidden = true; if (dlg.open) dlg.close(); return; }
+    if (!quiet) { toast(e.message); if (!D) $('#todoH').textContent = '読み込めませんでした'; }
+  }
+}
+async function find(add) {
+  const seq = ++findSeq, f = {}; ['q', 'type', 'product', 'author', 'state', 'from', 'to'].forEach(k => f[k] = $('#f' + k).value);
+  f.offset = add ? found.length : 0; $('#findN').textContent = '検索中…';
+  try { const r = await call('search', f); if (seq !== findSeq) return; found = add ? found.concat(r.items) : r.items; total = r.total; render(); }
+  catch (e) { if (seq === findSeq) { $('#findN').textContent = ''; toast(e.message); } }
+}
+function show(t) { tab = t; $$('main>section').forEach(s => s.hidden = s.id !== 'v-' + t); $$('[data-tab]').forEach(b => b.dataset.tab === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); scrollTo(0, 0); if (t === 'find') find(); }
+const after = () => { dirty++; load(true); if (tab === 'find') find(); };
+const get = id => [...(D ? D.todo.concat(D.mine) : []), ...found, ...(cur ? [cur] : [])].find(p => p.id === id);
+
+async function check(id, el) {
+  if (el) el.classList.add('gone');
+  const old = D.todo, p = get(id); dirty++;
+  setTimeout(() => { D.todo = D.todo.filter(x => x.id !== id); render(); }, 180);
+  try { await call('check', { id }); after(); toast('確認済みにしました', '取り消す', async () => { try { await call('uncheck', { id }); after(); } catch (e) { toast(e.message); } }); }
+  catch (e) { setTimeout(() => { if (p && !D.todo.some(x => x.id === id)) D.todo = old.filter(x => x.id === id || D.todo.some(y => y.id === x.id)); render(); }, 200); toast(e.message); }
+}
+async function copy(text, msg) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const host = dlg.open ? dlg : document.body, t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;top:0;opacity:0'; host.append(t); t.select();
+    try { ok = document.execCommand('copy'); } catch (x) {} t.remove();
+  }
+  if (ok) return toast(msg);
+  open_('コピーしてください', `<textarea class="in" readonly>${esc(text)}</textarea>`); $('textarea', dlg).select();
+}
+function open_(title, html) { dlg.innerHTML = `<div class="dh"><h2>${esc(title)}</h2><button class="b" data-a="close">閉じる</button></div><div class="db">${html}</div>`; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }
+function detail(p) {
+  cur = p; seeC(p);
+  open_('詳細', `<div data-id="${esc(p.id)}">${meta(p)}<h3 style="font-size:20px;margin:8px 0;overflow-wrap:anywhere">${esc(p.title)}</h3><div class="body">${link(p.body)}</div>${by(p)}${progress(p, true)}
+  <div class="row">${p.need ? '<button class="b pri grow" data-a="check">確認済みにする</button>' : ''}${p.checked ? '<button class="b" data-a="uncheck">未確認に戻す</button>' : ''}${p.mine && p.left.length ? '<button class="b" data-a="nudge">未確認の人への連絡文をコピー</button>' : ''}${p.mine ? '<button class="b" data-a="edit">編集</button>' : ''}${p.canDelete ? '<button class="b del" data-a="del">削除</button>' : ''}</div></div>
+  <b>コメント ${p.comments.length}件</b>${p.comments.map(c => `<div class="cm"><small><b>${esc(c.name)}</b> ${when(c.at)}</small><div class="body">${link(c.text)}</div></div>`).join('')}
+  <form id="cf"><label>コメントを書く<textarea class="in" id="ct" style="min-height:80px" maxlength="2000" required></textarea></label><div class="row"><button class="b pri grow">コメントを送る</button></div></form>`);
+  const req = rid();
+  $('#cf').onsubmit = async e => { e.preventDefault(); const b = $('button', e.target); b.disabled = true;
+    try { const np = await call('comment', { id: p.id, text: $('#ct', e.target).value, req }); detail(np); after(); } catch (x) { b.disabled = false; toast(x.message); } };
+}
+async function openPost(id) {
+  const p = get(id); if (p) { detail(p); render(); }
+  try { const np = await call('get', { id }); if (dlg.open && cur && cur.id === id && $('#ct') && !$('#ct').value) detail(np); } catch (e) { toast(e.message); }
+}
+function form(p) {
+  if (!D) return;
+  const dr = p ? null : ls.get('draft'), v = p || dr || { type: '報告', to: null }, others = D.members.filter(m => m.to && m.id !== D.me.id), req = rid();
+  const sel = m => !v.to || v.to.includes(m.id);
+  open_(p ? '投稿を編集' : '投稿する', `<form id="pf" style="display:grid;gap:14px">
+  <div><span class="lab">種類</span><div class="seg">${[['報告', '結果・経過'], ['連絡', '共有したい事'], ['相談', '意見がほしい']].map(([t, s]) => `<label><input type="radio" name="type" value="${t}" ${v.type === t ? 'checked' : ''}><span>${t}<small>${s}</small></span></label>`).join('')}</div></div>
+  <label>商材名<input class="in" id="pProduct" list="pl" maxlength="60" autocomplete="off" placeholder="選ぶか、新しく入力（任意）" value="${esc(v.product)}"><datalist id="pl">${D.products.map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>
+  <label>件名（必須）<input class="in" id="pTitle" maxlength="100" required value="${esc(v.title)}"></label>
+  <label>内容<textarea class="in" id="pBody" maxlength="5000">${esc(v.body)}</textarea></label>
+  <div><span class="lab">確認してほしい人（投稿の内容は部署の全員が検索で見られます）</span><div class="row" style="margin:4px 0 8px"><button type="button" class="b" data-a="all">全員</button><button type="button" class="b" data-a="none">選択を外す</button></div>
+  <div class="to">${others.map(m => `<label><input type="checkbox" name="to" value="${esc(m.id)}" ${sel(m) ? 'checked' : ''}><span>${esc(m.name)}</span></label>`).join('') || 'ほかのメンバーがまだいません。先に管理者がメンバーを追加してください。'}</div></div>
+  <div class="two"><label>確認期限（任意）<input class="in" id="pDue" type="date" value="${esc(v.due)}"></label><label class="chk"><input id="pImp" type="checkbox" ${v.important ? 'checked' : ''}>重要（上に表示）</label></div>
+  ${p ? '<label class="chk"><input id="pRe" type="checkbox">全員にもう一度確認してもらう</label>' : ''}
+  <p class="err" id="pErr" role="alert"></p><button class="b pri grow">${p ? '保存する' : '投稿する'}</button></form>`);
+  const f = $('#pf'), val = () => ({ type: f.type.value, product: $('#pProduct').value, title: $('#pTitle').value, body: $('#pBody').value, due: $('#pDue').value, important: $('#pImp').checked, to: $$('[name=to]:checked', f).map(x => x.value) });
+  if (!p) f.addEventListener('input', () => ls.set('draft', { ...val(), to: $$('[name=to]:not(:checked)', f).length ? val().to : null }));
+  f.onsubmit = async e => { e.preventDefault(); const b = $('button.pri', f), x = val(); b.disabled = true; $('#pErr').textContent = '';
+    if (p) x.to = x.to.concat((p.to || []).filter(id => !others.some(m => m.id === id)));
+    try { await call(p ? 'edit' : 'post', { ...x, req, id: p && p.id, recheck: p && $('#pRe').checked }); if (!p) ls.set('draft', null); dlg.close(); toast(p ? '保存しました' : '投稿しました'); after(); if (!p) show('mine'); }
+    catch (er) { b.disabled = false; $('#pErr').textContent = er.message; } };
+}
+function sure(b, label) { if (confirmT === b) { confirmT = null; return true; } const o = b.textContent; confirmT = b; b.textContent = label; setTimeout(() => { if (confirmT === b) confirmT = null; b.textContent = o; }, 4000); return false; }
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-tab]'); if (t) return show(t.dataset.tab);
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, host = b.closest('[data-id]'), id = host && host.dataset.id, p = id && get(id);
+  if (a === 'reload') { b.disabled = true; await load(); b.disabled = false; }
+  if (a === 'close') dlg.close();
+  if (a === 'clear') { $('#filt').reset(); find(); }
+  if (a === 'all' || a === 'none') { $$('#pf [name=to]').forEach(x => x.checked = a === 'all'); $('#pf').dispatchEvent(new Event('input')); }
+  if (a === 'open') openPost(id);
+  if (a === 'check') { b.disabled = true; const inD = dlg.contains(b); if (inD) dlg.close(); check(id, inD || tab !== 'todo' ? null : host); }
+  if (a === 'uncheck') { b.disabled = true; try { await call('uncheck', { id }); dlg.close(); toast('未確認に戻しました'); after(); } catch (x) { b.disabled = false; toast(x.message); } }
+  if (a === 'edit') form(p);
+  if (a === 'del' && sure(b, 'もう一度押すと削除')) { b.disabled = true; try { await call('remove', { id }); dlg.close(); toast('削除しました'); after(); } catch (x) { b.disabled = false; toast(x.message); } }
+  if (a === 'nudge') copy(`【確認のお願い】${p.product ? '［' + p.product + '］' : ''}${p.title}\n未確認：${p.left.map(x => x + 'さん').join('、')}${p.due ? '\n期限：' + p.due : ''}\n報連相ボードの確認をお願いします。`, 'コピーしました。LINEなどに貼り付けてください');
+  if (a === 'url') { const m = D.admin.find(x => x.id === b.closest('[data-m]').dataset.m); copy(D.url + '#u=' + m.token, m.name + 'さんの専用URLをコピーしました'); }
+  if (a.startsWith('m-')) {
+    const op = a.slice(2);
+    if (op === 'token' && !sure(b, '今のURLは使えなくなります。もう一度押す')) return;
+    if (op === 'active' && b.classList.contains('del') && !sure(b, 'もう一度押すと停止')) return;
+    b.disabled = true; try { await call('member', { op, id: b.closest('[data-m]').dataset.m }); after(); } catch (x) { b.disabled = false; toast(x.message); }
+  }
+});
+$('#newBtn').onclick = () => form();
+$('#more').onclick = () => find(true);
+let fT = 0; $('#filt').oninput = () => { clearTimeout(fT); fT = setTimeout(find, 450); };
+$('#filt').onsubmit = e => { e.preventDefault(); clearTimeout(fT); find(); };
+$('#addF').onsubmit = async e => { e.preventDefault(); const b = $('button', e.target); b.disabled = true; try { await call('member', { op: 'add', name: $('#addN').value }); $('#addN').value = ''; toast('追加しました。専用URLを本人に送ってください'); after(); } catch (x) { toast(x.message); } b.disabled = false; };
+dlg.addEventListener('close', () => { cur = null; dlg.innerHTML = ''; render(); });
+setInterval(() => { if (!document.hidden && !dlg.open && D) load(true); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !dlg.open && D) load(true); });
+addEventListener('hashchange', () => location.reload());
+show('todo'); load();
+}
+</script></body></html>
